@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root,
+  [data-template="obsidian"] {
+    --font-display: "Outfit", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --tpl-bg: #090d14;
+    --tpl-surface: #111722;
+    --tpl-border: rgba(255, 255, 255, 0.1);
+    --tpl-accent: #06b6d4;
+    --tpl-pattern: radial-gradient(rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+    --tpl-pattern-size: 28px 28px;
+  }
+
+  [data-template="phosphor"] {
+    --tpl-bg: #12100d;
+    --tpl-surface: #1c1813;
+    --tpl-border: rgba(245, 158, 11, 0.22);
+    --tpl-accent: #f59e0b;
+    --tpl-pattern: linear-gradient(to bottom, rgba(245, 158, 11, 0.035) 1px, transparent 1px);
+    --tpl-pattern-size: 100% 6px;
+  }
+
+  [data-template="aurora"] {
+    --tpl-bg: #071211;
+    --tpl-surface: #0d1d1b;
+    --tpl-border: rgba(16, 185, 129, 0.2);
+    --tpl-accent: #10b981;
+    --tpl-pattern:
+      linear-gradient(to right, rgba(16, 185, 129, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16, 185, 129, 0.045) 1px, transparent 1px);
+    --tpl-pattern-size: 36px 36px;
+  }
+
+  html, body {
+    font-family: var(--font-sans);
+    background-color: var(--tpl-bg);
+    background-image: var(--tpl-pattern);
+    background-size: var(--tpl-pattern-size);
+    color: #f1f5f9;
+    overflow-x: hidden;
+    transition: background-color 0.25s ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Template-aware structural surfaces */
+.tpl-shell {
+  background-color: var(--tpl-bg);
+}
+
+[data-template="phosphor"] .bg-\[\#111722\] {
+  background-color: #1c1813;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+[data-template="phosphor"] .bg-\[\#090d14\] {
+  background-color: #12100d;
+}
+
+[data-template="aurora"] .bg-\[\#111722\] {
+  background-color: #0d1d1b;
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+[data-template="aurora"] .bg-\[\#090d14\] {
+  background-color: #071211;
+}
+
+/* Mechanical keycap style for navigation shortcuts */
+.keycap-badge {
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Typing trainer caret & viewport smoothing */
+.typing-caret {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 2.5px;
+  height: 1.85rem;
+  border-radius: 2px;
+  background-color: var(--caret-color, var(--tpl-accent, #06b6d4));
+  box-shadow: 0 0 10px var(--caret-glow, rgba(6, 182, 212, 0.6));
+  transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation: caretBlink 1.05s step-end infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.no-cursor-anim .typing-caret {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes caretBlink {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+@keyframes funnyErrorBounce {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.82) rotate(-3deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.06) rotate(2deg);
+  }
+  75% {
+    transform: translate3d(0, 1px, 0) scale(0.98) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.funny-error-pop {
+  animation: funnyErrorBounce 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-caret,
+  .funny-error-pop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

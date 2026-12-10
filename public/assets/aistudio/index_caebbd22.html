@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arise Typer — Typing Trainer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+  <!-- ============ BACKGROUND ANIMATION LAYERS ============ -->
+  <canvas id="appBgCanvas" class="app-bg-canvas" aria-hidden="true"></canvas>
+  <div class="app-bg-grid" aria-hidden="true"></div>
+  <div class="app-bg-glow app-bg-glow-1" aria-hidden="true"></div>
+  <div class="app-bg-glow app-bg-glow-2" aria-hidden="true"></div>
+  <div class="app-bg-fog" aria-hidden="true"></div>
+  <div class="app-bg-scanlines" aria-hidden="true"></div>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">&gt;_</span>
+        <span class="brand-text">Arise Typer</span>
+      </div>
+
+      <nav class="tabs" id="tabs" aria-label="Typing modes">
+        <button class="tab active" data-mode="letters" type="button">Letters</button>
+        <button class="tab" data-mode="numbers" type="button">Numbers</button>
+        <button class="tab" data-mode="symbols" type="button">Symbols</button>
+        <button class="tab" data-mode="paragraph" type="button">Paragraph</button>
+        <button class="tab" data-mode="timed" type="button">Timed Challenge</button>
+        <button class="tab" data-mode="ai" type="button">Arise AI Typer</button>
+        <button class="tab" data-mode="game" type="button">🎮 Game Arena</button>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="coin-label">🪙 <span id="coinCount">0</span></span>
+        <span class="streak-label">best wpm here: <span id="bestWpm">—</span></span>
+        <button class="btn-ghost btn-settings" id="settingsBtn" type="button" title="Settings">⚙ Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ SUB OPTIONS (modes 1-3) ============ -->
+  <div class="subbar-wrap">
+    <div class="subbar" id="subbar">
+      <!-- buttons injected by app.js per mode -->
+    </div>
+  </div>
+
+  <!-- ============ PRACTICE LENGTH (modes 1-3) ============ -->
+  <div class="lengthbar-wrap" id="lengthbarWrap">
+    <div class="lengthbar" id="lengthbar">
+      <div class="lengthbar-group" id="practiceLengthGroup">
+        <span class="lengthbar-label">Practice length</span>
+        <div class="length-options" id="practiceLengthOptions">
+          <button class="lenopt active" data-mult="1" type="button">1×</button>
+          <button class="lenopt" data-mult="2" type="button">2×</button>
+          <button class="lenopt" data-mult="3" type="button">3×</button>
+          <button class="lenopt" data-mult="4" type="button">4×</button>
+          <button class="lenopt" data-mult="5" type="button">5×</button>
+        </div>
+      </div>
+      <div class="lengthbar-group" id="customLengthGroup">
+        <span class="lengthbar-label">Custom length</span>
+        <div class="length-options" id="customLengthOptions">
+          <button class="lenopt" data-len="25" type="button">25</button>
+          <button class="lenopt" data-len="50" type="button">50</button>
+          <button class="lenopt active" data-len="100" type="button">100</button>
+          <button class="lenopt" data-len="200" type="button">200</button>
+          <button class="lenopt" data-len="500" type="button">500</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TIMED CHALLENGE DURATION (mode 5 only) ============ -->
+  <div class="lengthbar-wrap hidden" id="timerbarWrap">
+    <div class="lengthbar">
+      <div class="lengthbar-group">
+        <span class="lengthbar-label">Timer</span>
+        <div class="length-options" id="timerbarOptions">
+          <!-- duration buttons injected by app.js based on difficulty -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PARAGRAPH LOADER (mode 4 only) ============ -->
+  <div class="loader-wrap">
+    <div class="loader-panel" id="loaderPanel">
+      <textarea id="paragraphInput" placeholder="Paste tonight's paragraph here — article, story, concept notes, anything you want to remember while you train..."></textarea>
+      <div class="loader-row">
+        <button id="loadParagraphBtn" class="btn-primary" type="button">Load paragraph</button>
+        <button id="clearParagraphBtn" class="btn-ghost" type="button">Clear saved</button>
+        <span class="loader-hint" id="loaderHint">Last saved paragraph loads automatically.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div class="hud-wrap">
+    <div class="hud">
+      <div class="hud-stat">
+        <span class="hud-value" id="statTime">00:00</span>
+        <span class="hud-label">time</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-value" id="statWpm">0</span>
+        <span class="hud-label">wpm</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-value" id="statAcc">100%</span>
+        <span class="hud-label">accuracy</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-value" id="statRpm">0</span>
+        <span class="hud-label">rpm</span>
+      </div>
+      <div class="hud-stat hud-score">
+        <span class="hud-value" id="statScore">0</span>
+        <span class="hud-label">score</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-value" id="statHighWpm">0</span>
+        <span class="hud-label">high wpm</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-value" id="statErrors">0</span>
+        <span class="hud-label">errors</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-value" id="statCharsTyped">0</span>
+        <span class="hud-label">typed</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-value" id="statCharsRemaining">0</span>
+        <span class="hud-label">remaining</span>
+      </div>
+      <button class="btn-ghost btn-restart" id="restartBtn" type="button" title="New set (Tab)">↻ restart</button>
+    </div>
+  </div>
+
+  <!-- ============ TYPING STAGE ============ -->
+  <main class="stage" id="stage">
+    <div class="type-panel">
+      <div class="panel-label">Player</div>
+      <div class="text-viewport" id="textViewport" tabindex="0" role="textbox" aria-readonly="true" aria-label="Typing text">
+        <div class="text-track" id="textTrack">
+          <div class="cursor" id="cursor"></div>
+          <!-- word / char spans injected here -->
+        </div>
+        <div class="fade-top" aria-hidden="true"></div>
+        <div class="fade-bottom" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- ============ ARISE AI TYPER PANEL (mode 6 only) ============ -->
+    <div class="type-panel ai-panel hidden" id="aiPanelWrap">
+      <div class="panel-label ai-panel-label">Arise AI</div>
+      <div class="ai-controls">
+        <button class="btn-primary" id="aiStartBtn" type="button">▶ Start (1 Coin)</button>
+        <span class="ai-coin-hint" id="aiCoinHint"></span>
+        <span class="ai-live-wpm">AI WPM: <b id="aiAiWpmLive">0</b></span>
+      </div>
+      <div class="text-viewport ai-viewport" id="aiViewport">
+        <div class="text-track ai-track" id="aiTrack">
+          <!-- AI word / char spans injected here -->
+        </div>
+        <div class="fade-top" aria-hidden="true"></div>
+        <div class="fade-bottom" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="focus-hint" id="focusHint">click here or press any key to focus</div>
+  </main>
+
+  <!-- ============ GAME SECTION ============ -->
+  <section id="gameSection" class="game-section hidden">
+    <!-- 1. GAME ARENA DASHBOARD -->
+    <div id="gameArenaView" class="game-view">
+      <div class="arena-header">
+        <h1 class="arena-title">
+          <span class="arena-title-icon">🏰</span>
+          <span>GAME ARENA</span>
+        </h1>
+        <p class="arena-subtitle">Choose your battle. Type. Win.</p>
+      </div>
+
+      <div class="arena-grid">
+        <div class="game-card-main">
+          <span class="game-card-tag">1 Player vs AI</span>
+          <div class="game-card-banner">
+            <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#071526"/>
+                  <stop offset="100%" stop-color="#02050b"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="200" fill="url(#bgGrad)"/>
+              <circle cx="50" cy="30" r="1.5" fill="#fff" opacity="0.8"/>
+              <circle cx="120" cy="50" r="1" fill="#fff" opacity="0.6"/>
+              <circle cx="200" cy="20" r="1.5" fill="#00f3ff" opacity="0.9"/>
+              <circle cx="280" cy="40" r="1" fill="#fff" opacity="0.5"/>
+              <circle cx="350" cy="25" r="1.5" fill="#ff2a6d" opacity="0.8"/>
+              <circle cx="200" cy="40" r="16" fill="#e0f8ff" filter="drop-shadow(0 0 10px #00f3ff)"/>
+              <rect x="30" y="100" width="60" height="70" fill="#0c1524" stroke="#00f3ff" stroke-width="2"/>
+              <rect x="20" y="80" width="22" height="90" fill="#0c1524" stroke="#00f3ff" stroke-width="2"/>
+              <rect x="78" y="80" width="22" height="90" fill="#0c1524" stroke="#00f3ff" stroke-width="2"/>
+              <text x="50" y="70" font-size="16" text-anchor="middle">👑</text>
+              <rect x="310" y="100" width="60" height="70" fill="#0c1524" stroke="#ff2a6d" stroke-width="2"/>
+              <rect x="300" y="80" width="22" height="90" fill="#0c1524" stroke="#ff2a6d" stroke-width="2"/>
+              <rect x="358" y="80" width="22" height="90" fill="#0c1524" stroke="#ff2a6d" stroke-width="2"/>
+              <text x="330" y="70" font-size="16" text-anchor="middle">👑</text>
+              <circle cx="180" cy="110" r="7" fill="#ffb700" filter="drop-shadow(0 0 12px #ff6600)"/>
+              <path d="M 120 125 Q 150 100 180 110" stroke="#ff6600" stroke-width="3" fill="none" opacity="0.8"/>
+              <line x1="0" y1="170" x2="400" y2="170" stroke="rgba(0,243,255,0.3)" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="game-card-body">
+            <div class="game-card-title-row">
+              <h2 class="game-card-title">CASTLE TYPING WAR</h2>
+            </div>
+            <p class="game-card-desc">
+              Battle an AI King in a real-time typing war. Every word you type becomes an attack launched at the enemy castle.
+            </p>
+
+            <div class="game-card-footer">
+              <div class="difficulty-pills">
+                <span class="diff-label">Difficulty:</span>
+                <button type="button" class="diff-btn arena-diff-btn" data-diff="easy">EASY</button>
+                <button type="button" class="diff-btn arena-diff-btn active" data-diff="medium">MEDIUM</button>
+                <button type="button" class="diff-btn arena-diff-btn" data-diff="hard">HARD</button>
+              </div>
+
+              <button type="button" id="btnArenaPlayGame" class="btn-play-game">
+                <span>🎮</span>
+                <span>PLAY GAME</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card-secondary">
+          <div class="coming-soon-icon">🚀</div>
+          <h3 class="coming-soon-title">COMING SOON</h3>
+          <p class="coming-soon-text">More typing battles and arcade modes coming soon...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. GAME SETUP VIEW -->
+    <div id="gameSetupView" class="game-view setup-card hidden">
+      <div class="setup-header">
+        <h2 class="setup-title">CASTLE TYPING WAR</h2>
+        <p class="setup-subtitle">Two Kings. Two Castles. One Crown.</p>
+      </div>
+
+      <div class="setup-body">
+        <div class="setup-preview-box">
+          <svg viewBox="0 0 300 280" width="100%" height="100%">
+            <circle cx="150" cy="50" r="28" fill="#e0f8ff" opacity="0.9" filter="drop-shadow(0 0 15px #00f3ff)"/>
+            <text x="150" y="45" font-size="28" text-anchor="middle">👑</text>
+            <rect x="30" y="160" width="60" height="80" fill="#0b172a" stroke="#00f3ff" stroke-width="2"/>
+            <rect x="20" y="140" width="20" height="100" fill="#0b172a" stroke="#00f3ff" stroke-width="2"/>
+            <rect x="80" y="140" width="20" height="100" fill="#0b172a" stroke="#00f3ff" stroke-width="2"/>
+            <text x="50" y="130" font-size="18" text-anchor="middle">🏰</text>
+            <rect x="210" y="160" width="60" height="80" fill="#0b172a" stroke="#ff2a6d" stroke-width="2"/>
+            <rect x="200" y="140" width="20" height="100" fill="#0b172a" stroke="#ff2a6d" stroke-width="2"/>
+            <rect x="260" y="140" width="20" height="100" fill="#0b172a" stroke="#ff2a6d" stroke-width="2"/>
+            <text x="230" y="130" font-size="18" text-anchor="middle">🏰</text>
+            <circle cx="140" cy="150" r="9" fill="#ffb700" filter="drop-shadow(0 0 12px #ff6600)"/>
+            <line x1="0" y1="240" x2="300" y2="240" stroke="rgba(0, 243, 255, 0.4)" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="setup-rules-box">
+          <h3 class="rules-heading">
+            <span>📜</span>
+            <span>CASTLE TYPING WAR RULES</span>
+          </h3>
+          <ul class="rules-list">
+            <li><span class="rule-num">1</span><span>You control your own castle.</span></li>
+            <li><span class="rule-num">2</span><span>The AI controls the enemy castle.</span></li>
+            <li><span class="rule-num">3</span><span>Both sides have a King/Crown and a health bar (100 HP each).</span></li>
+            <li><span class="rule-num">4</span><span>Words or short paragraphs appear on your side.</span></li>
+            <li><span class="rule-num">5</span><span>Type the displayed text correctly.</span></li>
+            <li><span class="rule-num">6</span><span>Every correctly completed word fires a projectile toward the enemy.</span></li>
+            <li><span class="rule-num">7</span><span>The projectile hits the enemy castle and decreases its health.</span></li>
+            <li><span class="rule-num">8</span><span>The AI types/generates its own typing actions according to its difficulty.</span></li>
+            <li><span class="rule-num">9</span><span>The first side to destroy the opponent's castle wins.</span></li>
+            <li><span class="rule-num">10</span><span>The ultimate objective is to defeat the enemy King and capture the Crown.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="setup-controls-row">
+        <div class="setup-group">
+          <span class="setup-group-label">Match Length:</span>
+          <div class="difficulty-pills">
+            <button type="button" class="diff-btn setup-len-btn active" data-min="5">5 MIN</button>
+            <button type="button" class="diff-btn setup-len-btn" data-min="10">10 MIN</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <span class="setup-group-label">Difficulty:</span>
+          <div class="difficulty-pills">
+            <button type="button" class="diff-btn setup-diff-btn" data-diff="easy">EASY</button>
+            <button type="button" class="diff-btn setup-diff-btn active" data-diff="medium">MEDIUM</button>
+            <button type="button" class="diff-btn setup-diff-btn" data-diff="hard">HARD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button type="button" id="btnStartBattle" class="btn-start-battle">
+          <span>⚔️</span>
+          <span>START BATTLE</span>
+        </button>
+        <button type="button" id="btnSetupBack" class="btn-setup-back">BACK</button>
+      </div>
+    </div>
+
+    <!-- 3. ACTIVE GAMEPLAY VIEW -->
+    <div id="gamePlayView" class="game-view gameplay-container hidden">
+      <div class="game-hud-bar">
+        <div class="hud-side player-side">
+          <img src="assets/portraits/player-king.png" class="king-portrait" alt="Player King">
+          <div class="hud-info">
+            <div class="hud-name-row">
+              <span class="hud-player-name">PLAYER</span>
+              <span class="hud-crown-icon">👑</span>
+            </div>
+            <div class="hp-bar-outer">
+              <div id="gamePlayerHpFill" class="hp-bar-inner" style="width: 100%;"></div>
+              <span id="gamePlayerHpText" class="hp-text">100/100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-timer-box">
+          <span id="gameTimerVal" class="timer-val">05:00</span>
+          <span class="timer-sub">TIME REMAINING</span>
+        </div>
+
+        <div class="hud-side ai-side">
+          <img src="assets/portraits/ai-villain.png" class="king-portrait enemy" alt="AI King">
+          <div class="hud-info">
+            <div class="hud-name-row">
+              <span class="hud-player-name">AI KING</span>
+              <span class="hud-crown-icon">👑</span>
+            </div>
+            <div class="hp-bar-outer">
+              <div id="gameAiHpFill" class="hp-bar-inner enemy" style="width: 100%;"></div>
+              <span id="gameAiHpText" class="hp-text">100/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-arena-canvas-wrap">
+        <canvas id="castleWarCanvas"></canvas>
+      </div>
+
+      <div class="game-typing-grid">
+        <div class="typing-card">
+          <div class="typing-card-header">
+            <span>Type this text:</span>
+          </div>
+          <div id="gamePlayerTextDisplay" class="typing-card-display focused"></div>
+          <div class="game-progress-bar-wrap">
+            <div id="gamePlayerProgressBar" class="game-progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="typing-card ai-typing-card">
+          <div class="typing-card-header">
+            <span>AI is typing...</span>
+          </div>
+          <div id="gameAiTextDisplay" class="typing-card-display"></div>
+          <div class="game-progress-bar-wrap">
+            <div id="gameAiProgressBar" class="game-progress-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. VICTORY OVERLAY -->
+    <div id="gameVictoryOverlay" class="game-overlay hidden">
+      <div class="victory-card">
+        <img src="assets/effects/victory-crown.png" class="floating-crown" alt="Victory Crown">
+        <h2 class="modal-title">VICTORY</h2>
+        <p class="modal-sub">Enemy Castle Destroyed!</p>
+        <div class="modal-badge">CROWN CAPTURED</div>
+
+        <div class="modal-stats-grid">
+          <div class="modal-stat-item">
+            <span id="vicStatWpm" class="modal-stat-val">62</span>
+            <span class="modal-stat-lbl">WPM</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="vicStatAcc" class="modal-stat-val">96%</span>
+            <span class="modal-stat-lbl">ACCURACY</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="vicStatWords" class="modal-stat-val">48</span>
+            <span class="modal-stat-lbl">WORDS</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="vicStatDamage" class="modal-stat-val">100%</span>
+            <span class="modal-stat-lbl">DAMAGE</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="vicStatDuration" class="modal-stat-val">05:27</span>
+            <span class="modal-stat-lbl">DURATION</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="vicStatDiff" class="modal-stat-val">MEDIUM</span>
+            <span class="modal-stat-lbl">DIFFICULTY</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnVicPlayAgain" class="btn-modal-primary">🔄 PLAY AGAIN</button>
+          <button type="button" id="btnVicChangeDiff" class="btn-modal-secondary">⚙️ CHANGE DIFFICULTY</button>
+          <button type="button" class="btn-modal-secondary btn-return-arena">🏠 RETURN TO GAME ARENA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. DEFEAT OVERLAY -->
+    <div id="gameDefeatOverlay" class="game-overlay hidden">
+      <div class="defeat-card">
+        <div class="modal-crown-icon">👑</div>
+        <h2 class="modal-title">DEFEAT</h2>
+        <p class="modal-sub">Your Castle Has Fallen</p>
+        <div class="modal-badge">ENEMY CAPTURED CROWN</div>
+
+        <div class="modal-stats-grid">
+          <div class="modal-stat-item">
+            <span id="defStatWpm" class="modal-stat-val">54</span>
+            <span class="modal-stat-lbl">WPM</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="defStatAcc" class="modal-stat-val">92%</span>
+            <span class="modal-stat-lbl">ACCURACY</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="defStatWords" class="modal-stat-val">37</span>
+            <span class="modal-stat-lbl">WORDS</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="defStatDamage" class="modal-stat-val">80%</span>
+            <span class="modal-stat-lbl">DAMAGE</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="defStatDuration" class="modal-stat-val">05:10</span>
+            <span class="modal-stat-lbl">DURATION</span>
+          </div>
+          <div class="modal-stat-item">
+            <span id="defStatDiff" class="modal-stat-val">MEDIUM</span>
+            <span class="modal-stat-lbl">DIFFICULTY</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnDefPlayAgain" class="btn-modal-primary">🔄 TRY AGAIN</button>
+          <button type="button" class="btn-modal-secondary btn-return-arena">🏠 RETURN TO GAME ARENA</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS OVERLAY ============ -->
+  <div class="overlay hidden" id="resultsOverlay">
+    <div class="results-card">
+      <div class="results-icon" id="resultsIcon">🎉</div>
+      <h2 class="results-title" id="resultsTitle">Set complete!</h2>
+
+      <div class="stars" id="starsRow" aria-hidden="true">
+        <span class="star" data-i="1">★</span>
+        <span class="star" data-i="2">★</span>
+        <span class="star" data-i="3">★</span>
+      </div>
+
+      <p class="results-sub" id="resultsSub">Your speed was 0 WPM with 100% accuracy.</p>
+
+      <div class="results-grid">
+        <div class="result-item">
+          <span class="result-value" id="resWpm">0</span>
+          <span class="result-label">WPM</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resAcc">0%</span>
+          <span class="result-label">Accuracy</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resTime">00:00</span>
+          <span class="result-label">Time</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resRpm">0</span>
+          <span class="result-label">RPM</span>
+        </div>
+        <div class="result-item result-score">
+          <span class="result-value" id="resScore">0</span>
+          <span class="result-label">Score</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resErrors">0</span>
+          <span class="result-label">Errors</span>
+        </div>
+        <div class="result-item result-best">
+          <span class="result-value" id="resBest">0</span>
+          <span class="result-label">Best WPM</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resTotalChars">0</span>
+          <span class="result-label">Total Characters</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resCorrectChars">0</span>
+          <span class="result-label">Correct Characters</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resIncorrectChars">0</span>
+          <span class="result-label">Incorrect Characters</span>
+        </div>
+        <div class="result-item">
+          <span class="result-value" id="resMissedChars">0</span>
+          <span class="result-label">Missed Characters</span>
+        </div>
+      </div>
+      <div class="ai-compare hidden" id="aiCompareBlock">
+        <h3 class="ai-compare-title">🏁 Race Result</h3>
+        <div class="ai-compare-grid">
+          <div class="ai-compare-col">
+            <div class="ai-compare-label">You</div>
+            <div class="ai-compare-stat"><span id="aiCmpPlayerWpm">0</span> WPM</div>
+            <div class="ai-compare-stat"><span id="aiCmpPlayerAcc">0</span>% Acc</div>
+            <div class="ai-compare-stat"><span id="aiCmpPlayerErr">0</span> Errors</div>
+          </div>
+          <div class="ai-compare-vs">VS</div>
+          <div class="ai-compare-col">
+            <div class="ai-compare-label">Arise AI</div>
+            <div class="ai-compare-stat"><span id="aiCmpAiWpm">0</span> WPM</div>
+            <div class="ai-compare-stat"><span id="aiCmpAiAcc">0</span>% Acc</div>
+            <div class="ai-compare-stat"><span id="aiCmpAiErr">0</span> Errors</div>
+          </div>
+        </div>
+        <p class="ai-compare-message" id="aiCompareMessage"></p>
+        <p class="ai-compare-coins" id="aiCompareCoins"></p>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn-primary" id="nextSetBtn" type="button">▶ Practice Again</button>
+        <button class="btn-ghost" id="backToModesBtn" type="button">🔀 Change Mode</button>
+        <button class="btn-ghost" id="closeResultsBtn" type="button">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS OVERLAY ============ -->
+  <div class="overlay hidden" id="settingsOverlay">
+    <div class="settings-card">
+      <h2 class="settings-title">⚙ Settings</h2>
+
+      <div class="settings-row">
+        <label for="setTypingSound">Typing Sound
+          <input type="checkbox" id="setTypingSound">
+        </label>
+      </div>
+      <div class="settings-row">
+        <label for="setErrorSound">Error Sound
+          <input type="checkbox" id="setErrorSound">
+        </label>
+      </div>
+      <div class="settings-row">
+        <label for="setResultSound">Result Sound
+          <input type="checkbox" id="setResultSound">
+        </label>
+      </div>
+      <div class="settings-row">
+        <label for="setVolume">Volume
+          <input type="range" id="setVolume" min="0" max="100" value="70">
+        </label>
+      </div>
+      <div class="settings-row">
+        <label for="setCursorAnim">Cursor Animation
+          <input type="checkbox" id="setCursorAnim">
+        </label>
+      </div>
+      <div class="settings-row">
+        <label for="setResultAnim">Result Animation
+          <input type="checkbox" id="setResultAnim">
+        </label>
+      </div>
+      <div class="settings-row">
+        <span>Best WPM records</span>
+        <button class="btn-ghost" id="resetBestBtn" type="button">Reset Best WPM</button>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-primary" id="closeSettingsBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

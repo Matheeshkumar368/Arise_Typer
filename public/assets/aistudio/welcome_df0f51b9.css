@@ -1,0 +1,630 @@
+/* =========================================================================
+   ARISE TYPER — Welcome Screen (Ultra-Premium Desktop HUD Aesthetic)
+   Inspired by Vision Pro Spatial UI, Cyberpunk 2077 HUD, Iron Man HUD,
+   Alienware Command Center, and Nothing OS.
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap');
+
+:root {
+  --black:          #030408;
+  --black-deep:     #010204;
+  --panel:          rgba(12, 16, 25, 0.65);
+  --panel-solid:    #0d111a;
+  --border-glass:   rgba(0, 243, 255, 0.22);
+  --border-gold:    rgba(255, 183, 0, 0.35);
+
+  --cyan:           #00f3ff;
+  --cyan-glow:      rgba(0, 243, 255, 0.45);
+  --gold:           #ffb700;
+  --gold-light:     #ffea9f;
+  --gold-deep:      #8a6000;
+  --gold-glow:      rgba(255, 183, 0, 0.45);
+  --pink-glow:      rgba(255, 42, 109, 0.35);
+
+  --text-primary:   #f0f6fc;
+  --text-dim:       #7d8590;
+
+  --font-display:   "Outfit", "Georgia", sans-serif;
+  --font-mono:      "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--black-deep);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  position: relative;
+  perspective: 1200px;
+}
+
+button {
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+/* ============================================================
+   BACKGROUND LAYERS — Stacked depth, non-interactive
+   ============================================================ */
+
+#particleCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: gridPulse 8s ease-in-out infinite alternate;
+  opacity: 0.5;
+  pointer-events: none;
+}
+@keyframes gridPulse {
+  0%   { opacity: 0.3; transform: scale(1); }
+  50%  { opacity: 0.65; }
+  100% { opacity: 0.4; transform: scale(1.02); }
+}
+
+.bg-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 15% 18%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1.5px 1.5px at 75% 12%, rgba(0,243,255,0.8), transparent),
+    radial-gradient(1.5px 1.5px at 55% 65%, rgba(255,183,0,0.75), transparent),
+    radial-gradient(1px 1px at 35% 82%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(2px 2px at 88% 58%, rgba(0,243,255,0.6), transparent),
+    radial-gradient(1px 1px at 42% 38%, rgba(255,255,255,0.4), transparent);
+  animation: starsTwinkle 4s ease-in-out infinite alternate;
+}
+@keyframes starsTwinkle {
+  from { opacity: 0.4; }
+  to   { opacity: 0.95; }
+}
+
+.bg-energy {
+  position: fixed;
+  width: 110vmax;
+  height: 110vmax;
+  border-radius: 50%;
+  z-index: 0;
+  filter: blur(100px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+.bg-energy-gold {
+  top: -45vmax;
+  left: -35vmax;
+  background: radial-gradient(circle at 50% 50%, var(--cyan-glow), transparent 65%);
+  animation: floatA 22s ease-in-out infinite alternate;
+}
+.bg-energy-blue {
+  bottom: -45vmax;
+  right: -35vmax;
+  background: radial-gradient(circle at 50% 50%, var(--gold-glow), transparent 65%);
+  animation: floatB 26s ease-in-out infinite alternate;
+}
+@keyframes floatA {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(6vmax, 5vmax) scale(1.12); }
+}
+@keyframes floatB {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-5vmax, -6vmax) scale(1.1); }
+}
+
+.bg-fog {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(3,4,8,0) 0%, rgba(3,4,8,0.5) 60%, rgba(3,4,8,0.92) 100%);
+  pointer-events: none;
+}
+
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: background 0.08s linear;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(1, 2, 4, 0.85) 100%);
+}
+
+/* ============================================================
+   INTRO CURTAIN — Cinematic reveal
+   ============================================================ */
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--black-deep);
+  pointer-events: none;
+  animation: curtainLift 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+@keyframes curtainLift {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============================================================
+   MAIN SCENE — Spatial perspective canvas
+   ============================================================ */
+
+.scene {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+  padding: 40px 24px;
+  transform-style: preserve-3d;
+  animation: sceneZoom 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform;
+}
+@keyframes sceneZoom {
+  0%   { transform: scale(1.1) translateZ(-40px); }
+  100% { transform: scale(1) translateZ(0); }
+}
+
+body.leaving .scene {
+  transition: transform 0.65s cubic-bezier(0.7, 0, 0.3, 1), filter 0.65s ease, opacity 0.65s ease;
+  transform: scale(1.25) translateZ(100px);
+  filter: blur(12px) brightness(1.4);
+  opacity: 0;
+}
+
+/* ============================================================
+   FUTURISTIC HEX LOGO
+   ============================================================ */
+
+.hex-logo {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.3s both;
+  filter: drop-shadow(0 0 24px var(--cyan-glow));
+}
+.hex-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hex-shape {
+  fill: rgba(0, 243, 255, 0.06);
+  stroke: var(--cyan);
+  stroke-width: 1.6;
+  transform-origin: center;
+  animation: hexSpin 20s linear infinite 1.2s;
+}
+.hex-shape-inner {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.75;
+  transform-origin: center;
+  animation: hexSpinRev 14s linear infinite 1.2s;
+}
+.hex-glyph {
+  position: relative;
+  font-weight: 800;
+  font-size: 1.6rem;
+  font-family: var(--font-mono);
+  color: #ffffff;
+  text-shadow: 0 0 14px var(--cyan), 0 0 28px var(--cyan);
+  letter-spacing: -0.05em;
+  animation: glyphPulse 2s ease-in-out infinite alternate;
+}
+@keyframes hexSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes hexSpinRev {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+@keyframes glyphPulse {
+  from { opacity: 0.85; text-shadow: 0 0 10px var(--cyan); }
+  to   { opacity: 1; text-shadow: 0 0 20px var(--cyan), 0 0 35px var(--gold); }
+}
+
+/* ============================================================
+   LIGHT RAYS
+   ============================================================ */
+
+.light-rays {
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  width: 1000px;
+  max-width: 150vw;
+  height: 800px;
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 200deg at 50% 35%,
+    transparent 0deg,
+    rgba(0, 243, 255, 0.12) 12deg,
+    transparent 24deg,
+    transparent 50deg,
+    rgba(255, 183, 0, 0.09) 60deg,
+    transparent 72deg,
+    transparent 140deg,
+    rgba(0, 243, 255, 0.14) 150deg,
+    transparent 162deg
+  );
+  opacity: 0;
+  z-index: -1;
+  animation: raysFadeIn 1.8s ease 0.25s both, raysRotate 45s linear infinite 0.25s;
+  pointer-events: none;
+}
+@keyframes raysFadeIn { to { opacity: 1; } }
+@keyframes raysRotate {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to   { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* ============================================================
+   TITLE — Metallic Cyberpunk Typography
+   ============================================================ */
+
+.title {
+  margin: 0;
+}
+
+.title-line {
+  display: block;
+}
+
+.title-sub {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.65em;
+  font-weight: 700;
+  color: var(--cyan);
+  text-shadow: 0 0 12px var(--cyan-glow);
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.5s both;
+  padding-left: 0.65em;
+}
+
+.title-main {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10vw, 7.2rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-top: 8px;
+  opacity: 0;
+  transform: translateY(40px);
+  animation: titleRise 1s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+}
+
+.title-shine {
+  background: linear-gradient(
+    110deg,
+    #ffb700 0%,
+    #fff5cc 20%,
+    #ffffff 35%,
+    #00f3ff 50%,
+    #ffffff 65%,
+    #ffea9f 80%,
+    #ffb700 100%
+  );
+  background-size: 280% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9)) drop-shadow(0 0 30px rgba(0, 243, 255, 0.35));
+  animation: shineSweep 6s linear infinite 1.5s;
+}
+
+@keyframes titleRise {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shineSweep {
+  from { background-position: 0% 0; }
+  to   { background-position: -280% 0; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   TAGLINES — Cyber HUD Badges
+   ============================================================ */
+
+.taglines {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: center;
+  max-width: 680px;
+}
+
+.tagline {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: rgba(13, 17, 26, 0.55);
+  border: 1px solid rgba(0, 243, 255, 0.18);
+  padding: 6px 16px;
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  position: relative;
+  padding-left: 26px;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: fadeUp 0.6s ease both;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tagline:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px var(--cyan-glow);
+}
+.tagline::before {
+  content: "◆";
+  position: absolute;
+  left: 10px;
+  color: var(--gold);
+  font-size: 0.6rem;
+  top: 7px;
+  text-shadow: 0 0 6px var(--gold);
+}
+.tagline:nth-child(1) { animation-delay: 1.7s; }
+.tagline:nth-child(2) { animation-delay: 1.85s; }
+.tagline:nth-child(3) { animation-delay: 2.0s; }
+.tagline:nth-child(4) { animation-delay: 2.15s; }
+
+/* ============================================================
+   CTA BUTTONS — Mechanical Cyber Buttons
+   ============================================================ */
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.btn-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 36px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 12px;
+  border: 1px solid var(--border-glass);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+.btn-start   { animation-delay: 2.4s; }
+#settingsBtn { animation-delay: 2.55s; }
+#aboutBtn    { animation-delay: 2.7s; }
+
+.btn-icon { font-size: 0.9em; }
+
+.btn-start {
+  background: linear-gradient(135deg, rgba(255, 183, 0, 0.95), rgba(255, 140, 0, 0.9), rgba(180, 70, 0, 0.95));
+  color: #06080d;
+  border: 1px solid rgba(255, 235, 160, 0.7);
+  box-shadow:
+    0 12px 30px rgba(255, 183, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.3) inset,
+    inset 0 -3px 8px rgba(0, 0, 0, 0.4);
+}
+.btn-start::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 70%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-25deg);
+  transition: left 0.6s ease;
+}
+.btn-start:hover::before {
+  left: 150%;
+}
+.btn-start:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    0 20px 40px rgba(255, 183, 0, 0.6),
+    0 0 25px rgba(0, 243, 255, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+}
+.btn-start:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-ghost-cta {
+  background: var(--panel);
+  color: var(--text-primary);
+  border: 1px solid rgba(0, 243, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.btn-ghost-cta:hover {
+  border-color: var(--cyan);
+  color: #ffffff;
+  background: rgba(0, 243, 255, 0.12);
+  box-shadow: 0 12px 28px rgba(0, 243, 255, 0.25), 0 0 0 1px rgba(0, 243, 255, 0.3) inset;
+  transform: translateY(-3px);
+}
+.btn-ghost-cta:active {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   CORNER TAGS — Cyber HUD Telemetry
+   ============================================================ */
+
+.corner-tag {
+  position: fixed;
+  z-index: 20;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+  opacity: 0;
+  animation: fadeUp 0.8s ease 3.0s both;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.corner-left  { left: 28px; bottom: 22px; }
+.corner-right { right: 28px; bottom: 22px; }
+.credit-name  { color: var(--cyan); font-weight: 700; text-shadow: 0 0 8px var(--cyan-glow); }
+
+/* ============================================================
+   MODALS (Settings / About)
+   ============================================================ */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(3, 4, 8, 0.82);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeUp 0.25s ease both;
+}
+.modal-backdrop.hidden { display: none; }
+
+.modal-card {
+  width: min(440px, 90vw);
+  background: var(--panel-solid);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  padding: 34px 36px;
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.8),
+    0 0 0 1px rgba(0,243,255,0.15) inset,
+    0 0 30px rgba(0,243,255,0.1);
+}
+
+.modal-title {
+  margin: 0 0 22px;
+  font-size: 1.2rem;
+  color: var(--cyan);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.modal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0,243,255,0.1);
+  font-size: 0.88rem;
+}
+.modal-row:last-of-type { border-bottom: none; }
+
+.modal-text {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+.modal-text-dim { color: var(--text-dim); font-size: 0.8rem; }
+
+.modal-close { margin-top: 22px; width: 100%; justify-content: center; }
+
+/* ============================================================
+   PAGE TRANSITION VEIL
+   ============================================================ */
+
+.transition-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, #ffffff 0%, var(--cyan) 40%, var(--black-deep) 100%);
+}
+.transition-veil.active {
+  animation: veilFlash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes veilFlash {
+  0%   { opacity: 0; }
+  40%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* ============================================================
+   REDUCED MOTION & RESPONSIVE
+   ============================================================ */
+
+body.motion-off .bg-grid,
+body.motion-off .bg-energy,
+body.motion-off .bg-stars,
+body.motion-off .light-rays,
+body.motion-off .hex-shape,
+body.motion-off .hex-shape-inner,
+body.motion-off .title-shine {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .title-sub { letter-spacing: 0.35em; font-size: 0.75rem; }
+  .cta-row { flex-direction: column; align-items: stretch; }
+  .btn-cta { justify-content: center; }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Arise Typer",
+  "description": "Typing trainer and 2D/3D arcade arena with speed drills, AI duels, and physics-driven games.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

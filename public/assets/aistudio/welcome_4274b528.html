@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arise Typer — Welcome</title>
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+
+  <!-- ============ ANIMATED BACKGROUND LAYERS ============ -->
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-stars" aria-hidden="true"></div>
+  <div class="bg-energy bg-energy-gold" aria-hidden="true"></div>
+  <div class="bg-energy bg-energy-blue" aria-hidden="true"></div>
+  <div class="bg-fog" aria-hidden="true"></div>
+  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ============ INTRO DARK CURTAIN ============ -->
+  <div class="curtain" id="curtain" aria-hidden="true"></div>
+
+  <!-- ============ MAIN SCENE ============ -->
+  <main class="scene" id="scene">
+
+    <!-- FLOATING SPATIAL COMMAND HUB CARD -->
+    <div class="welcome-hub-card">
+      <div class="hub-header-bar">
+        <span class="status-dot"></span>
+        <span class="status-text">SYSTEM ONLINE // ARISE COMMAND SUITE v1.0</span>
+      </div>
+
+      <div class="hex-logo" aria-hidden="true">
+        <svg class="hex-svg" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="hexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.9" />
+              <stop offset="50%" stop-color="#ffb700" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#ff2a6d" stop-opacity="0.9" />
+            </linearGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          <polygon class="hex-shape" points="50,3 93,26 93,74 50,97 7,74 7,26"></polygon>
+          <circle cx="50" cy="50" r="42" stroke="rgba(0, 243, 255, 0.35)" stroke-width="1" stroke-dasharray="3 5" fill="none"/>
+          <polygon class="hex-shape-inner" points="50,14 83,32 83,68 50,86 17,68 17,32"></polygon>
+          <circle cx="50" cy="50" r="22" stroke="url(#hexGrad)" stroke-width="1.8" fill="rgba(6,10,18,0.7)" filter="url(#glow)"/>
+        </svg>
+        <span class="hex-glyph">&gt;_</span>
+      </div>
+
+      <div class="light-rays" aria-hidden="true"></div>
+
+      <h1 class="title">
+        <span class="title-line title-sub">[ WELCOME TO ]</span>
+        <span class="title-line title-main">
+          <span class="title-shine">ARISE TYPER</span>
+        </span>
+      </h1>
+
+      <ul class="taglines" id="taglines">
+        <li class="tagline">
+          <span class="tag-icon">⌨️</span>
+          <span class="tag-title">Speed Trainer</span>
+          <span class="tag-desc">Master WPM & Precision</span>
+        </li>
+        <li class="tagline">
+          <span class="tag-icon">🤖</span>
+          <span class="tag-title">Arise AI Race</span>
+          <span class="tag-desc">Challenge AI Opponents</span>
+        </li>
+        <li class="tagline">
+          <span class="tag-icon">🪙</span>
+          <span class="tag-title">Coin Rewards</span>
+          <span class="tag-desc">Earn Coins & Unlock Modes</span>
+        </li>
+        <li class="tagline">
+          <span class="tag-icon">⚡</span>
+          <span class="tag-title">Custom Drills</span>
+          <span class="tag-desc">Letters, Numbers & Paragraphs</span>
+        </li>
+      </ul>
+
+      <div class="cta-row">
+        <button class="btn-cta btn-start" id="startBtn" type="button">
+          <span class="btn-icon">▶</span><span>Start Typing</span>
+        </button>
+        <button class="btn-cta btn-ghost-cta" id="settingsBtn" type="button">
+          <span class="btn-icon">⚙</span><span>Settings</span>
+        </button>
+        <button class="btn-cta btn-ghost-cta" id="aboutBtn" type="button">
+          <span class="btn-icon">ℹ</span><span>About</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div class="corner-tag corner-left">Arise Typer v1.0</div>
+  <div class="corner-tag corner-right">Created by <span class="credit-name">Matheesh Kumar</span></div>
+
+  <!-- ============ SETTINGS MODAL (landing page only — separate from in-app settings) ============ -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card">
+      <h2 class="modal-title">⚙ Welcome Screen Settings</h2>
+      <div class="modal-row">
+        <label for="landingSound">Sound effects</label>
+        <input type="checkbox" id="landingSound" checked>
+      </div>
+      <div class="modal-row">
+        <label for="landingVolume">Volume</label>
+        <input type="range" id="landingVolume" min="0" max="100" value="60">
+      </div>
+      <div class="modal-row">
+        <label for="landingMotion">Background motion</label>
+        <input type="checkbox" id="landingMotion" checked>
+      </div>
+      <button class="btn-cta btn-ghost-cta modal-close" id="closeSettingsModal" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- ============ ABOUT MODAL ============ -->
+  <div class="modal-backdrop hidden" id="aboutModal">
+    <div class="modal-card">
+      <h2 class="modal-title">ℹ About Arise Typer</h2>
+      <p class="modal-text">
+        Arise Typer is a personal typing-speed trainer built to drill letters,
+        numbers, symbols, and full custom paragraphs — with live WPM, RPM,
+        accuracy, and a negative-marking score engine that actually punishes
+        sloppy typing instead of rewarding it.
+      </p>
+      <p class="modal-text modal-text-dim">Version 1.0 · Built by Matheesh Kumar</p>
+      <button class="btn-cta btn-ghost-cta modal-close" id="closeAboutModal" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- ============ TRANSITION VEIL (Start Typing → index.html) ============ -->
+  <div class="transition-veil" id="transitionVeil" aria-hidden="true"></div>
+
+  <script src="welcome.js"></script>
+</body>
+</html>
