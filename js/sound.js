@@ -1,12 +1,12 @@
-import { loadSettings } from './storage';
+import { loadSettings } from './storage.js';
 
-let audioCtx: AudioContext | null = null;
+let audioCtx = null;
 let lastKeyAt = 0;
 
-function getCtx(): AudioContext | null {
+function getCtx() {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
   }
   if (audioCtx && audioCtx.state === 'suspended') {
@@ -15,14 +15,7 @@ function getCtx(): AudioContext | null {
   return audioCtx;
 }
 
-function playTone(
-  freqFrom: number,
-  freqTo: number,
-  duration: number,
-  type: OscillatorType = 'sine',
-  gainStart = 0.14,
-  delay = 0,
-) {
+function playTone(freqFrom, freqTo, duration, type = 'sine', gainStart = 0.14, delay = 0) {
   const ctx = getCtx();
   const settings = loadSettings();
   if (!ctx || settings.volume <= 0) return;

@@ -1,5 +1,3 @@
-import type { AppSettings, CourseProgressMap, GameScores, KeyAnalyticsMap, LessonProgress } from '../types';
-
 const SETTINGS_KEY = 'arisetyper_settings';
 const COINS_KEY = 'arisetyper_coins';
 const PARAGRAPH_KEY = 'arisetyper_paragraph';
@@ -8,7 +6,7 @@ const KEY_ANALYTICS_KEY = 'arisetyper_key_analytics';
 const COURSE_PROGRESS_KEY = 'arisetyper_course_progress';
 const BEST_PREFIX = 'arisetyper_best_';
 
-export const DEFAULT_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS = {
   typingSound: true,
   errorSound: true,
   resultSound: true,
@@ -20,7 +18,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   designTemplate: 'obsidian',
 };
 
-export const DEFAULT_GAME_SCORES: GameScores = {
+export const DEFAULT_GAME_SCORES = {
   castleWins: 0,
   castleMatches: 0,
   castleBestWpm: 0,
@@ -30,7 +28,7 @@ export const DEFAULT_GAME_SCORES: GameScores = {
   vector3dBestWave: 1,
 };
 
-export function loadSettings(): AppSettings {
+export function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
@@ -40,29 +38,29 @@ export function loadSettings(): AppSettings {
   }
 }
 
-export function saveSettings(settings: AppSettings): void {
+export function saveSettings(settings) {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
-export function loadCoins(): number {
+export function loadCoins() {
   const val = Number(localStorage.getItem(COINS_KEY));
   return Number.isFinite(val) && val >= 0 ? val : 0;
 }
 
-export function saveCoins(coins: number): void {
+export function saveCoins(coins) {
   localStorage.setItem(COINS_KEY, String(Math.max(0, Math.floor(coins))));
 }
 
-export function getBestWpmKey(mode: string, submode: string | null): string {
+export function getBestWpmKey(mode, submode) {
   return `${BEST_PREFIX}${mode}_${submode || 'paragraph'}`;
 }
 
-export function getBestWpm(mode: string, submode: string | null): number {
+export function getBestWpm(mode, submode) {
   const val = Number(localStorage.getItem(getBestWpmKey(mode, submode)) || 0);
   return Number.isFinite(val) ? val : 0;
 }
 
-export function saveBestWpm(mode: string, submode: string | null, wpm: number): number {
+export function saveBestWpm(mode, submode, wpm) {
   const prev = getBestWpm(mode, submode);
   if (wpm > prev) {
     localStorage.setItem(getBestWpmKey(mode, submode), String(wpm));
@@ -71,8 +69,8 @@ export function saveBestWpm(mode: string, submode: string | null, wpm: number): 
   return prev;
 }
 
-export function getAllBestWpms(): Array<{ key: string; label: string; wpm: number }> {
-  const rows: Array<{ key: string; label: string; wpm: number }> = [];
+export function getAllBestWpms() {
+  const rows = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (key && key.startsWith(BEST_PREFIX)) {
@@ -86,25 +84,25 @@ export function getAllBestWpms(): Array<{ key: string; label: string; wpm: numbe
   return rows.sort((a, b) => b.wpm - a.wpm);
 }
 
-export function clearAllBestWpms(): void {
+export function clearAllBestWpms() {
   Object.keys(localStorage)
     .filter((k) => k.startsWith(BEST_PREFIX))
     .forEach((k) => localStorage.removeItem(k));
 }
 
-export function loadSavedParagraph(): string {
+export function loadSavedParagraph() {
   return localStorage.getItem(PARAGRAPH_KEY) || '';
 }
 
-export function saveParagraph(text: string): void {
+export function saveParagraph(text) {
   localStorage.setItem(PARAGRAPH_KEY, text);
 }
 
-export function clearSavedParagraph(): void {
+export function clearSavedParagraph() {
   localStorage.removeItem(PARAGRAPH_KEY);
 }
 
-export function loadGameScores(): GameScores {
+export function loadGameScores() {
   try {
     const raw = localStorage.getItem(GAME_SCORES_KEY);
     if (!raw) return { ...DEFAULT_GAME_SCORES };
@@ -114,21 +112,21 @@ export function loadGameScores(): GameScores {
   }
 }
 
-export function saveGameScores(scores: GameScores): void {
+export function saveGameScores(scores) {
   localStorage.setItem(GAME_SCORES_KEY, JSON.stringify(scores));
 }
 
-export function loadKeyAnalytics(): KeyAnalyticsMap {
+export function loadKeyAnalytics() {
   try {
     const raw = localStorage.getItem(KEY_ANALYTICS_KEY);
     if (!raw) return {};
-    return JSON.parse(raw) as KeyAnalyticsMap;
+    return JSON.parse(raw);
   } catch {
     return {};
   }
 }
 
-export function recordKeyAttempt(expectedChar: string, correct: boolean, reactionMs: number): void {
+export function recordKeyAttempt(expectedChar, correct, reactionMs) {
   if (!expectedChar) return;
   const key = expectedChar === ' ' ? ' ' : expectedChar.toLowerCase();
   const map = loadKeyAnalytics();
@@ -142,28 +140,23 @@ export function recordKeyAttempt(expectedChar: string, correct: boolean, reactio
   localStorage.setItem(KEY_ANALYTICS_KEY, JSON.stringify(map));
 }
 
-export function clearKeyAnalytics(): void {
+export function clearKeyAnalytics() {
   localStorage.removeItem(KEY_ANALYTICS_KEY);
 }
 
-export function loadCourseProgress(): CourseProgressMap {
+export function loadCourseProgress() {
   try {
     const raw = localStorage.getItem(COURSE_PROGRESS_KEY);
     if (!raw) return {};
-    return JSON.parse(raw) as CourseProgressMap;
+    return JSON.parse(raw);
   } catch {
     return {};
   }
 }
 
-export function saveLessonResult(
-  lessonId: string,
-  wpm: number,
-  accuracy: number,
-  stars: number,
-): CourseProgressMap {
+export function saveLessonResult(lessonId, wpm, accuracy, stars) {
   const map = loadCourseProgress();
-  const prev: LessonProgress = map[lessonId] || {
+  const prev = map[lessonId] || {
     completed: false,
     bestWpm: 0,
     bestAccuracy: 0,
@@ -181,6 +174,15 @@ export function saveLessonResult(
   return map;
 }
 
-export function clearCourseProgress(): void {
+export function clearCourseProgress() {
   localStorage.removeItem(COURSE_PROGRESS_KEY);
+}
+
+export function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }

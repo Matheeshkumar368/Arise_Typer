@@ -1,10 +1,4 @@
-export interface FunnyErrorEvent {
-  id: number;
-  emoji: string;
-  quips: string;
-  detail: string;
-  streak: number;
-}
+import { escapeHtml, loadSettings } from './storage.js';
 
 const SINGLE_REACTIONS = [
   { emoji: '🫠', text: 'Keyboard betrayed you!' },
@@ -27,18 +21,32 @@ const STREAK_REACTIONS = [
   { min: 8, emoji: '💀', text: 'RIP accuracy! Take a breath!' },
 ];
 
-type Listener = (ev: FunnyErrorEvent) => void;
-
-const listeners = new Set<Listener>();
-let nextId = 1;
 let errorStreak = 0;
 let lastIndex = -1;
+let hideTimer = null;
 
-export function resetErrorStreak(): void {
+function formatChar(ch) {
+  if (!ch) return '';
+  if (ch === ' ') return 'SPACE';
+  return ch;
+}
+
+export function resetErrorStreak() {
   errorStreak = 0;
 }
 
-export function emitFunnyError(expected?: string, typed?: string): void {
+export function clearFunnyErrorPopup() {
+  const container = document.getElementById('funny-error-popup');
+  if (container) {
+    container.classList.add('is-hidden');
+    container.innerHTML = '';
+  }
+}
+
+export function emitFunnyError(expected, typed) {
+  const settings = loadSettings();
+  if (!settings.funnyErrorPopups) return;
+
   errorStreak++;
 
   let emoji = '🫠';
@@ -56,12 +64,6 @@ export function emitFunnyError(expected?: string, typed?: string): void {
     text = SINGLE_REACTIONS[idx].text;
   }
 
-  const formatChar = (ch?: string) => {
-    if (!ch) return '';
-    if (ch === ' ') return 'SPACE';
-    return ch;
-  };
-
   const detail =
     expected && typed
       ? `Wanted "${formatChar(expected)}", pressed "${formatChar(typed)}"`
@@ -69,20 +71,32 @@ export function emitFunnyError(expected?: string, typed?: string): void {
         ? `Expected "${formatChar(expected)}"`
         : 'Wrong key pressed';
 
-  const event: FunnyErrorEvent = {
-    id: nextId++,
-    emoji,
-    quips: text,
-    detail,
-    streak: errorStreak,
-  };
+  const container = document.getElementById('funny-error-popup');
+  if (!container) return;
 
-  listeners.forEach((fn) => fn(event));
-}
+  const streakHtml =
+    errorStreak > 1
+      ? `<span class="font-mono-tabular" style="font-size:11px;font-weight:700;color:#fbbf24;">×${errorStreak}</span>`
+      : '';
 
-export function subscribeFunnyError(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  container.classList.remove('is-hidden');
+  container.innerHTML = `
+    <div class="funny-error-pop">
+      <span style="font-size:1.875rem;line-height:1;user-select:none;" aria-hidden="true">${emoji}</span>
+      <div>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <span class="font-display" style="font-size:0.875rem;font-weight:700;color:#fecdd3;">${escapeHtml(text)}</span>
+          ${streakHtml}
+        </div>
+        <div class="font-mono-tabular" style="margin-top:0.15rem;font-size:0.6875rem;color:rgba(253,164,175,0.85);">
+          ${escapeHtml(detail)}
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (hideTimer !== null) clearTimeout(hideTimer);
+  hideTimer = window.setTimeout(() => {
+    clearFunnyErrorPopup();
+  }, 1450);
 }

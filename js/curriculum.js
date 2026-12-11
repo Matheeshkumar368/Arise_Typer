@@ -1,17 +1,3 @@
-export interface CourseLesson {
-  id: string;
-  order: number;
-  unit: number;
-  unitTitle: string;
-  title: string;
-  newKeys: string[];
-  unlockedKeys: string[];
-  fingerTip: string;
-  targetWpm: number;
-  isolationSeeds: string[];
-  customWords: string[];
-}
-
 export const COURSE_UNITS = [
   { id: 1, title: 'Unit 1: Home Row (a s d f j k l ;)' },
   { id: 2, title: 'Unit 2: Center Reach & Vowels (g h e i)' },
@@ -20,7 +6,6 @@ export const COURSE_UNITS = [
   { id: 5, title: 'Unit 5: Capitals, Numbers & Fluency' },
 ];
 
-// Master vocabulary filtered strictly per lesson's unlockedKeys so no unlearned letter appears
 const VOCAB_BANK = [
   'as', 'ad', 'lad', 'sad', 'dad', 'fad', 'ask', 'all', 'fall', 'flask', 'salad', 'add', 'lass',
   'glad', 'gag', 'flag', 'glass', 'lag', 'jag', 'sag', 'hash', 'half', 'hall', 'dash', 'flash',
@@ -42,25 +27,24 @@ const VOCAB_BANK = [
   'story', 'short', 'sport', 'force', 'order', 'quit', 'quill', 'quest', 'equal', 'squad',
   'liquid', 'quiet', 'quick', 'quite', 'quote', 'aqua', 'quiz', 'play', 'spark', 'power',
   'pilot', 'pulse', 'script', 'deep', 'keep', 'step', 'stop', 'ship', 'shop', 'hope', 'rope',
-  'drop', 'crop', 'open', 'speed', 'press', 'paper', 'space', 'speed', 'type', 'typed', 'code',
+  'drop', 'crop', 'open', 'speed', 'press', 'paper', 'space', 'type', 'typed', 'code',
   'craft', 'scale', 'clear', 'focus', 'core', 'card', 'care', 'case', 'cast', 'class', 'close',
   'cloud', 'clock', 'clean', 'color', 'cycle', 'track', 'place', 'piece', 'price', 'master',
   'storm', 'frame', 'aim', 'music', 'make', 'made', 'mode', 'most', 'more', 'move', 'team',
   'time', 'form', 'firm', 'home', 'some', 'same', 'game', 'name', 'mark', 'small', 'smart',
-  'smile', 'save', 'wave', 'drive', 'voice', 'victory', 'view', 'very', 'vast', 'move', 'live',
+  'smile', 'save', 'wave', 'drive', 'voice', 'victory', 'view', 'very', 'vast', 'live',
   'give', 'five', 'have', 'love', 'over', 'ever', 'river', 'silver', 'value', 'level', 'cover',
-  'land', 'mind', 'learn', 'crown', 'horizon', 'need', 'near', 'next', 'name', 'note', 'line',
-  'fine', 'mine', 'nine', 'once', 'open', 'turn', 'rain', 'train', 'grain', 'plain', 'sound',
+  'land', 'mind', 'learn', 'crown', 'horizon', 'need', 'near', 'next', 'note', 'line',
+  'fine', 'mine', 'nine', 'once', 'turn', 'rain', 'train', 'grain', 'plain', 'sound',
   'round', 'found', 'point', 'print', 'send', 'hand', 'kind', 'axis', 'pixel', 'index',
   'matrix', 'text', 'extra', 'exact', 'exit', 'fix', 'mix', 'six', 'box', 'fox', 'wax', 'tax',
   'relax', 'reflex', 'zero', 'zone', 'blaze', 'zenith', 'puzzle', 'zoom', 'size', 'maze',
-  'gaze', 'haze', 'fizz', 'jazz', 'quiz', 'prize', 'freeze', 'breeze', 'bold', 'build',
+  'gaze', 'haze', 'fizz', 'jazz', 'prize', 'freeze', 'breeze', 'bold', 'build',
   'blade', 'amber', 'bridge', 'base', 'best', 'back', 'book', 'bank', 'band', 'beat', 'belt',
-  'able', 'table', 'cable', 'black', 'block', 'bright', 'brisk', 'orbit', 'robot', 'habit',
+  'able', 'table', 'cable', 'black', 'block', 'bright', 'brisk', 'robot', 'habit',
 ];
 
-export const TYPING_COURSES: CourseLesson[] = [
-  // UNIT 1: HOME ROW
+export const TYPING_COURSES = [
   {
     id: 'u1-fj',
     order: 1,
@@ -113,8 +97,6 @@ export const TYPING_COURSES: CourseLesson[] = [
     isolationSeeds: ['asdf jkl;', 'aaa ;;;', 'a;s; d;f;', 'asdf; jkl;'],
     customWords: ['as', 'ad', 'ask', 'all', 'lad', 'sad', 'dad', 'fad', 'fall', 'flask', 'salad', 'add;', 'ask;'],
   },
-
-  // UNIT 2: CENTER & FIRST VOWELS
   {
     id: 'u2-g',
     order: 5,
@@ -167,8 +149,6 @@ export const TYPING_COURSES: CourseLesson[] = [
     isolationSeeds: ['kik iki', 'jij lil', 'die kie', 'fi ji'],
     customWords: ['like', 'side', 'hide', 'hill', 'skill', 'silk', 'kid', 'lid', 'said', 'sail', 'fail', 'shield', 'field'],
   },
-
-  // UNIT 3: TOP ROW
   {
     id: 'u3-r',
     order: 9,
@@ -273,8 +253,6 @@ export const TYPING_COURSES: CourseLesson[] = [
     isolationSeeds: [';p; p;p', 'lp pl', 'op po', 'ap pa'],
     customWords: ['play', 'spark', 'power', 'pilot', 'pulse', 'script', 'deep', 'keep', 'step', 'stop', 'ship', 'hope', 'speed', 'paper'],
   },
-
-  // UNIT 4: BOTTOM ROW
   {
     id: 'u4-c',
     order: 17,
@@ -379,8 +357,6 @@ export const TYPING_COURSES: CourseLesson[] = [
     isolationSeeds: ['k,k l.l ;/;', 'a, b. c/', 'and, or. at/'],
     customWords: ['fast,', 'calm.', 'yes,', 'done.', 'src/app', 'a/b', 'code,', 'type.', 'flow,', 'focus.'],
   },
-
-  // UNIT 5: CAPITALS, NUMBERS & GRADUATION
   {
     id: 'u5-caps',
     order: 25,
@@ -441,13 +417,7 @@ const MASTER_GRADUATION_LINES = [
   'Type cleanly across Home, Top, and Bottom rows; never glance down at 89 keys.',
 ];
 
-export interface LessonDrillStages {
-  stage1Length: number; // Isolation warmup end index
-  stage2Length: number; // Real words end index
-  text: string;
-}
-
-export function generateLessonDrill(lesson: CourseLesson): LessonDrillStages {
+export function generateLessonDrill(lesson) {
   if (lesson.id === 'u5-master') {
     const text = MASTER_GRADUATION_LINES.join(' ');
     return {
@@ -460,14 +430,12 @@ export function generateLessonDrill(lesson: CourseLesson): LessonDrillStages {
   const allowedSet = new Set(lesson.unlockedKeys.map((k) => k.toLowerCase()));
   const targetLower = lesson.newKeys.map((k) => k.toLowerCase());
 
-  // Stage 1: Isolation warmup
-  const stage1Parts: string[] = [];
+  const stage1Parts = [];
   for (let i = 0; i < 6; i++) {
     stage1Parts.push(lesson.isolationSeeds[i % lesson.isolationSeeds.length]);
   }
   const stage1 = stage1Parts.join(' ');
 
-  // Stage 2: Valid real words strictly from unlocked keys, prioritizing new keys
   const matchingBank = VOCAB_BANK.filter((w) => {
     for (const ch of w) {
       if (!allowedSet.has(ch)) return false;
@@ -477,16 +445,15 @@ export function generateLessonDrill(lesson: CourseLesson): LessonDrillStages {
 
   const combinedPool = Array.from(new Set([...lesson.customWords, ...matchingBank]));
   const wordSource = combinedPool.length > 0 ? combinedPool : lesson.isolationSeeds;
-  const stage2Words: string[] = [];
+  const stage2Words = [];
   for (let i = 0; i < 14; i++) {
     stage2Words.push(wordSource[(i * 3 + Math.floor(Math.random() * wordSource.length)) % wordSource.length]);
   }
   const stage2 = stage2Words.join(' ');
 
-  // Stage 3: Cadence flow mixing custom words + full unlocked pool
   const generalUnlocked = VOCAB_BANK.filter((w) => [...w].every((ch) => allowedSet.has(ch)));
   const flowPool = combinedPool.length >= 4 ? [...combinedPool, ...generalUnlocked.slice(0, 8)] : wordSource;
-  const stage3Words: string[] = [];
+  const stage3Words = [];
   for (let i = 0; i < 12; i++) {
     stage3Words.push(flowPool[Math.floor(Math.random() * flowPool.length)]);
   }

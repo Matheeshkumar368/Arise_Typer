@@ -1,6 +1,6 @@
 # Arise Typer
 
-An interactive touch-typing academy, speed trainer, analytics dashboard, and 2D/3D typing game suite built with React, TypeScript, Tailwind CSS, and Three.js.
+An interactive touch-typing academy, speed trainer, analytics dashboard, and 2D/3D typing game suite built with **pure HTML5, pure CSS3, Vanilla ES Module JavaScript**, and Three.js.
 
 **Live Deployment:** [https://arise-typer-153011184569.asia-east1.run.app](https://arise-typer-153011184569.asia-east1.run.app)  
 **GitHub Repository:** [https://github.com/Matheeshkumar368/Arise_Typer](https://github.com/Matheeshkumar368/Arise_Typer)
@@ -37,8 +37,8 @@ An interactive touch-typing academy, speed trainer, analytics dashboard, and 2D/
 
 ## Tech Stack
 
-- **Frontend**: React 19, TypeScript, Vite
-- **Styling**: Tailwind CSS v4, Lucide React icons
+- **Frontend**: Pure HTML5 (`index.html`), Vanilla ES Module JavaScript (`js/*.js`), Vite
+- **Styling**: Pure CSS3 (`styles.css`) with custom properties for switchable workspace templates (`Obsidian`, `Phosphor`, `Aurora`) and custom inline SVG icons
 - **3D & 2D Graphics**: Three.js (WebGL + `RoomEnvironment` PMREM lighting) & HTML5 Canvas 2D
 - **Audio & Persistence**: Browser Web Audio API synthesizer & `localStorage`
 
@@ -68,7 +68,7 @@ npm run dev
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Start Vite dev server on port `3000` |
-| `npm run lint` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm run lint` | Verify configuration & project checks (`tsc --noEmit`) |
 | `npm run build` | Build production bundle into `dist/` |
 | `npm run preview` | Preview the production build locally |
 
@@ -77,32 +77,25 @@ npm run dev
 ## Project Structure
 
 ```text
-├── index.html
+├── index.html                        # Pure HTML5 application shell, responsive navbar, modals & views
+├── styles.css                        # Pure CSS3 design system, 3 workspace templates, keyboard & caret styles
 ├── package.json
 ├── vite.config.ts
-└── src/
-    ├── App.tsx                       # App shell, keyboard shortcuts, template & state wiring
-    ├── index.css                     # Tailwind CSS v4, workspace templates, caret & popup keyframes
-    ├── types.ts                      # Shared TypeScript interfaces
-    ├── data/
-    │   └── typingCurriculum.ts       # 28-lesson progressive letter-by-letter curriculum & drill generator
-    ├── utils/
-    │   ├── funnyErrors.ts            # Funny emoji error popup pub/sub & streak reactions
-    │   ├── sound.ts                  # Pure Web Audio API sound effects synthesizer
-    │   └── storage.ts                # localStorage helpers for courses, heat map, scores & settings
-    └── components/
-        ├── Navbar.tsx                # Responsive top navigation bar with keycap hints & mobile drawer
-        ├── CommandPalette.tsx        # Ctrl+K / Cmd+K quick launcher
-        ├── FunnyErrorPopup.tsx       # Floating emoji reaction popup on typing errors
-        ├── WelcomeView.tsx           # Interactive particle hero & suite overview
-        ├── TypingCourses.tsx         # 28-lesson course roadmap & finger-guidance keyboard studio
-        ├── TypingTrainer.tsx         # 6-mode typing engine & Arise AI race
-        ├── GamesHubView.tsx          # Hub for 2D & 3D typing games
-        ├── CastleWarGame.tsx         # 2D typing castle siege game
-        ├── MeteorWordDefense2D.tsx   # 2D falling-word meteor defense game
-        ├── VectorStrike3D.tsx        # Three.js 3D typing combat runner
-        ├── ScoresView.tsx            # Key accuracy heat map, finger breakdown & scoreboard
-        └── SettingsModal.tsx         # Audio, motion, template & popup preferences
+└── js/
+    ├── main.js                       # App bootstrapper, routing, keyboard shortcuts & settings wiring
+    ├── storage.js                    # localStorage helpers for courses, heat map, scores & settings
+    ├── sound.js                      # Pure Web Audio API sound effects synthesizer
+    ├── funnyErrors.js                # Funny emoji error popup manager & streak reactions
+    ├── curriculum.js                 # 28-lesson progressive letter-by-letter curriculum & drill generator
+    ├── welcome.js                    # Interactive particle constellation hero & About modal
+    ├── courses.js                    # 28-lesson course roadmap & finger-guidance keyboard studio
+    ├── trainer.js                    # 6-mode typing engine & Arise AI race
+    ├── gamesHub.js                   # Hub for 2D & 3D typing games
+    ├── castleWar.js                  # 2D typing castle siege game
+    ├── meteorDefense.js              # 2D falling-word meteor defense game
+    ├── vector3d.js                   # Three.js 3D typing combat runner
+    ├── scores.js                     # Key accuracy heat map, finger breakdown & scoreboard
+    └── commandPalette.js             # Ctrl+K / Cmd+K quick launcher
 ```
 
 ---
