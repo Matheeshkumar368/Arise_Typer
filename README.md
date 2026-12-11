@@ -80,7 +80,7 @@ npm run dev
 ├── index.html                        # Pure HTML5 application shell, responsive navbar, modals & views
 ├── styles.css                        # Pure CSS3 design system, 3 workspace templates, keyboard & caret styles
 ├── package.json
-├── vite.config.ts
+├── vite.config.js
 └── js/
     ├── main.js                       # App bootstrapper, routing, keyboard shortcuts & settings wiring
     ├── storage.js                    # localStorage helpers for courses, heat map, scores & settings

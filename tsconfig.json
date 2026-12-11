@@ -23,6 +23,6 @@
     },
     "noEmit": true
   },
-  "include": ["vite.config.ts", "js/**/*.js"],
+  "include": ["vite.config.js", "js/**/*.js"],
   "exclude": ["dist", "public"]
 }
